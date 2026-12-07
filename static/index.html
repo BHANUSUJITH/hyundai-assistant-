@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyundai Showroom Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+:root{--navy:#002c5f;--ink:#14202e;--muted:#5b6b7c;--line:#d9e0e8;--bg:#f3f5f8;--card:#fff;--sky:#00a3d9;--ok:#1a7f4b;--warn:#a86a00;--bad:#b3261e;
+--sans:"IBM Plex Sans",system-ui,sans-serif;--serif:"IBM Plex Serif",Georgia,serif}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:15px/1.55 var(--sans);color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.hidden{display:none!important}
+/* auth */
+.auth{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr}
+.auth-side{background:var(--navy);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:flex-end}
+.auth-side h1{font:600 38px/1.15 var(--serif);margin:0 0 14px;max-width:14em}
+.auth-side p{color:#b9cbe3;max-width:30em;margin:0}
+.auth-form{display:flex;align-items:center;justify-content:center;padding:32px}
+.auth-form form{width:100%;max-width:360px}
+.auth-form h2{font:600 24px var(--serif);margin:0 0 4px}
+label{display:block;font-weight:500;margin:16px 0 6px}
+input[type=email],input[type=password],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.btn{border:0;border-radius:6px;padding:11px 18px;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
+.btn:hover{background:#00183a}.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}.btn.ghost:hover{background:#eef2f7}
+.btn.full{width:100%;margin-top:22px}
+.link{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0}
+.err{color:var(--bad);min-height:1.4em;margin-top:12px}
+/* app shell */
+.shell{height:100%;display:flex;flex-direction:column}
+header.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:20px;padding:0 20px;height:56px;flex:none}
+.brand{font:600 17px var(--serif);margin-right:auto}
+nav{display:flex;gap:4px;height:100%}
+nav button{background:none;border:0;color:#b9cbe3;padding:0 14px;cursor:pointer;border-bottom:3px solid transparent;font-weight:500}
+nav button[aria-selected=true]{color:#fff;border-color:var(--sky)}
+.who{font-size:13px;color:#b9cbe3}
+.who button{color:#fff}
+main{flex:1;min-height:0;overflow:hidden}
+.pane{height:100%;overflow:auto}
+/* chat */
+#chat{display:flex;flex-direction:column}
+.msgs{flex:1;overflow:auto;padding:24px 16px}
+.col{max-width:820px;margin:0 auto}
+.empty h2{font:600 26px var(--serif);margin:24px 0 6px}.empty p{color:var(--muted);margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer}.chip:hover{border-color:var(--navy)}
+.msg{margin:0 0 18px;display:flex}
+.msg.user{justify-content:flex-end}
+.bubble{max-width:100%;padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);overflow-x:auto}
+.user .bubble{background:var(--navy);color:#fff;border-color:var(--navy);max-width:80%}
+.bubble p{margin:.4em 0}.bubble h1,.bubble h2,.bubble h3{font-family:var(--serif);margin:.9em 0 .3em;font-size:17px}
+.bubble table{border-collapse:collapse;margin:10px 0;font-size:14px;min-width:100%}
+.bubble th,.bubble td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.bubble th{background:#eef2f7}
+sup.cite{background:#e3f4fb;color:#00607f;border-radius:4px;padding:0 4px;font-size:11px;font-weight:600;margin:0 1px}
+details.src{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+details.src summary{cursor:pointer;color:var(--navy);font-weight:600}
+.src li{margin:8px 0;color:var(--muted)}.src b{color:var(--ink)}
+.composer{border-top:1px solid var(--line);background:#fff;padding:12px 16px}
+.composer form{display:flex;gap:10px;max-width:820px;margin:0 auto}
+.composer input{flex:1;padding:12px;border:1px solid var(--line);border-radius:6px}
+.typing{color:var(--muted)}
+/* docs */
+.docs{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+.docs h2{font:600 24px var(--serif);margin:0 0 4px}.docs>p{color:var(--muted);margin:0 0 18px}
+.drop{border:2px dashed #aebccd;border-radius:10px;background:#fff;padding:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.drop.over{border-color:var(--sky);background:#effaff}
+.drop .grow{flex:1;min-width:200px}.drop select{width:auto}
+.tablewrap{overflow-x:auto;margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:8px}
+table.docs-t{width:100%;border-collapse:collapse;min-width:640px}
+.docs-t th,.docs-t td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.docs-t th{font-size:13px;color:var(--muted);font-weight:600;background:#f8fafc}
+.docs-t tr:last-child td{border-bottom:0}
+.st{font-weight:600;font-size:13px}.st.ready{color:var(--ok)}.st.processing{color:var(--warn)}.st.failed{color:var(--bad)}
+.acts{display:flex;gap:8px}.acts .btn{padding:6px 12px;font-size:13px}
+.note{color:var(--muted);padding:26px;text-align:center}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;z-index:9}
+@media(max-width:820px){.auth{grid-template-columns:1fr}.auth-side{padding:28px;min-height:200px}.auth-side h1{font-size:26px}
+header.top{padding:0 12px;gap:8px}.who span{display:none}nav button{padding:0 10px}.user .bubble{max-width:92%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="auth" class="auth hidden">
+  <div class="auth-side">
+    <h1>Ask the brochure, not the brochure rack.</h1>
+    <p>Compare Hyundai models and variants, check features, and get a recommendation. Every answer points back to the page it came from.</p>
+  </div>
+  <div class="auth-form">
+    <form id="authForm" novalidate>
+      <h2 id="authTitle">Sign in</h2>
+      <p id="authSub" style="color:var(--muted);margin:0">Use your email and password to continue.</p>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+      <div class="err" id="authErr" role="alert"></div>
+      <button class="btn full" id="authBtn">Sign in</button>
+      <p style="margin:16px 0 0;text-align:center"><span id="authAlt">New here?</span> <button type="button" class="link" id="authSwap">Create an account</button></p>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="shell hidden">
+  <header class="top">
+    <div class="brand">Hyundai Showroom Assistant</div>
+    <nav role="tablist">
+      <button role="tab" id="tabChat" aria-selected="true">Chat</button>
+      <button role="tab" id="tabDocs" aria-selected="false">Documents</button>
+    </nav>
+    <div class="who"><span id="whoEmail"></span> <button class="link" id="logout">Sign out</button></div>
+  </header>
+  <main>
+    <section id="chat" class="pane">
+      <div class="msgs" id="msgs"><div class="col" id="thread"></div></div>
+      <div class="composer"><form id="chatForm"><input id="q" placeholder="Ask about a model, variant or comparison" aria-label="Your question" autocomplete="off"><button class="btn" id="send">Send</button></form></div>
+    </section>
+    <section id="docsPane" class="pane hidden">
+      <div class="docs">
+        <h2>Brochure library</h2>
+        <p>Upload text-based PDF brochures. Each one is read and indexed automatically, then used in chat.</p>
+        <div class="drop" id="drop">
+          <div class="grow"><b>Drop a PDF here</b> or <button type="button" class="link" id="pick">choose a file</button><input type="file" id="file" accept="application/pdf" class="hidden"></div>
+          <select id="modelSel" aria-label="Vehicle model"><option value="">Detect model automatically</option></select>
+        </div>
+        <div class="tablewrap"><table class="docs-t"><thead><tr><th>Document</th><th>Model</th><th>Uploaded</th><th>Status</th><th></th></tr></thead><tbody id="docRows"></tbody></table><div class="note hidden" id="docEmpty">No brochures yet. Upload your first PDF above.</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const MODELS=["Alcazar","Creta","i20","Aura","Venue","Verna","Exter","Tucson","Grand i10 Nios","Ioniq 5"];
+const SUGGEST=["List the key features of the Hyundai Alcazar","Compare the Alcazar and the Creta","Compare the Alcazar variants","Which should I buy, the i20 or the Aura? I drive mostly in the city."];
+let token=localStorage.getItem("token"),mode="login",history=[],pollTimer=null;
+
+async function api(path,opt={}){
+  const h={...(opt.headers||{})};if(token)h.Authorization="Bearer "+token;
+  if(opt.json){h["Content-Type"]="application/json";opt.body=JSON.stringify(opt.json)}
+  const r=await fetch(path,{...opt,headers:h});
+  if(r.status===401&&token&&!path.includes("/auth/")){signOut();throw new Error("Session expired")}
+  const d=r.headers.get("content-type")?.includes("json")?await r.json():null;
+  if(!r.ok)throw new Error(d?.detail||"Something went wrong. Try again.");
+  return d;
+}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3000)}
+
+/* auth */
+function setMode(m){mode=m;const L=m==="login";
+  $("#authTitle").textContent=L?"Sign in":"Create your account";$("#authBtn").textContent=L?"Sign in":"Create account";
+  $("#authAlt").textContent=L?"New here?":"Already registered?";$("#authSwap").textContent=L?"Create an account":"Sign in";
+  $("#pw").autocomplete=L?"current-password":"new-password";$("#authSub").textContent=L?"Use your email and password to continue.":"Passwords need at least 8 characters.";$("#authErr").textContent=""}
+$("#authSwap").onclick=()=>setMode(mode==="login"?"register":"login");
+$("#authForm").onsubmit=async e=>{e.preventDefault();$("#authBtn").disabled=true;$("#authErr").textContent="";
+  try{const d=await api("/api/auth/"+mode,{method:"POST",json:{email:$("#email").value,password:$("#pw").value}});
+    token=d.token;localStorage.setItem("token",token);$("#pw").value="";start(d.email)}
+  catch(x){$("#authErr").textContent=x.message}finally{$("#authBtn").disabled=false}};
+function signOut(){token=null;localStorage.removeItem("token");history=[];$("#thread").innerHTML="";clearInterval(pollTimer);show("auth")}
+$("#logout").onclick=signOut;
+function show(w){$("#auth").classList.toggle("hidden",w!=="auth");$("#app").classList.toggle("hidden",w!=="app")}
+async function start(email){show("app");$("#whoEmail").textContent=email;renderEmpty();tab("chat");loadDocs()}
+
+/* tabs */
+function tab(t){const c=t==="chat";$("#chat").classList.toggle("hidden",!c);$("#docsPane").classList.toggle("hidden",c);
+  $("#tabChat").setAttribute("aria-selected",c);$("#tabDocs").setAttribute("aria-selected",!c);if(!c)loadDocs()}
+$("#tabChat").onclick=()=>tab("chat");$("#tabDocs").onclick=()=>tab("docs");
+
+/* chat */
+function renderEmpty(){const t=$("#thread");if(t.children.length)return;
+  t.innerHTML=`<div class="empty"><h2>What are you looking for in a Hyundai?</h2><p>Answers come only from the brochures in your library. If they don't say it, the assistant tells you.</p><div class="chips"></div></div>`;
+  SUGGEST.forEach(s=>{const b=document.createElement("button");b.className="chip";b.textContent=s;b.onclick=()=>ask(s);t.querySelector(".chips").append(b)})}
+function md(text){const withCites=text.replace(/\[S(\d+)\]/g,'<sup class="cite">S$1</sup>');
+  return DOMPurify.sanitize(marked.parse(withCites,{breaks:true}),{ADD_ATTR:["class"]})}
+function add(role,html,sources){const t=$("#thread");t.querySelector(".empty")?.remove();
+  const m=document.createElement("div");m.className="msg "+role;const b=document.createElement("div");b.className="bubble";
+  role==="user"?b.textContent=html:b.innerHTML=html;
+  if(sources?.length){const d=document.createElement("details");d.className="src";
+    d.innerHTML=`<summary>Sources (${sources.length})</summary><ul style="padding-left:18px">`+sources.map(s=>`<li><b>S${s.label.slice(1)} · ${esc(s.document)}</b>, page ${s.page}<br>${esc(s.excerpt)}…</li>`).join("")+"</ul>";b.append(d)}
+  m.append(b);t.append(m);$("#msgs").scrollTop=1e9;return b}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function ask(q){if(!q.trim())return;$("#q").value="";$("#send").disabled=true;add("user",q);
+  const wait=add("bot",'<span class="typing">Checking the brochures…</span>');
+  try{const d=await api("/api/chat",{method:"POST",json:{message:q,history:history.slice(-8)}});
+    wait.closest(".msg").remove();add("bot",md(d.answer),d.sources);history.push({role:"user",content:q},{role:"assistant",content:d.answer})}
+  catch(x){wait.innerHTML=`<span style="color:var(--bad)">${esc(x.message)}</span>`}
+  finally{$("#send").disabled=false;$("#q").focus()}}
+$("#chatForm").onsubmit=e=>{e.preventDefault();ask($("#q").value)};
+
+/* documents */
+MODELS.forEach(m=>$("#modelSel").insertAdjacentHTML("beforeend",`<option>${m}</option>`));
+const fmt=s=>new Date(s).toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+async function loadDocs(){try{const rows=await api("/api/documents");
+  $("#docEmpty").classList.toggle("hidden",rows.length>0);
+  $("#docRows").innerHTML=rows.map(r=>`<tr><td>${esc(r.filename)}</td><td>${esc(r.model||"Detecting…")}</td><td>${fmt(r.uploaded_at)}</td>
+   <td><span class="st ${r.status}">${r.status==="ready"?`Ready · ${r.pages} pages`:r.status==="processing"?"Processing…":"Failed"}</span>${r.error?`<div style="font-size:12px;color:var(--muted);max-width:260px">${esc(r.error)}</div>`:""}</td>
+   <td><div class="acts"><button class="btn ghost" data-v="${r.id}">View</button><button class="btn ghost" data-d="${r.id}">Delete</button></div></td></tr>`).join("");
+  clearInterval(pollTimer);if(rows.some(r=>r.status==="processing"))pollTimer=setInterval(loadDocs,2500)}catch(x){}}
+$("#docRows").onclick=async e=>{const v=e.target.dataset.v,d=e.target.dataset.d;
+  if(v){const r=await fetch(`/api/documents/${v}/file`,{headers:{Authorization:"Bearer "+token}});
+    if(!r.ok)return toast("Could not open the file");window.open(URL.createObjectURL(await r.blob()),"_blank")}
+  if(d&&confirm("Delete this brochure and remove it from search?")){try{await api("/api/documents/"+d,{method:"DELETE"});toast("Brochure deleted");loadDocs()}catch(x){toast(x.message)}}};
+async function upload(f){if(!f)return;if(!f.name.toLowerCase().endsWith(".pdf"))return toast("Choose a PDF file");
+  const fd=new FormData();fd.append("file",f);fd.append("model",$("#modelSel").value);
+  try{await api("/api/documents",{method:"POST",body:fd});toast("Uploaded. Indexing now…");loadDocs()}catch(x){toast(x.message)}}
+$("#pick").onclick=()=>$("#file").click();$("#file").onchange=e=>{upload(e.target.files[0]);e.target.value=""};
+const dz=$("#drop");["dragenter","dragover"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove("over")}));
+dz.addEventListener("drop",e=>upload(e.dataTransfer.files[0]));
+
+/* boot */
+(async()=>{if(!token)return show("auth");try{const u=await api("/api/auth/me");start(u.email)}catch(e){signOut()}})();
+</script>
+</body>
+</html>
